@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MarkCard 墨卡 · Markdown 一键公众号排版与小红书多页卡片生成器 | 轻刃工具工坊</title>
+  <meta name="description" content="纯本地免注册 Markdown 排版神器：一键转微信公众号富文本内联排版，或按分页符自动切分小红书 3:4 多页滑动高清知识卡片，支持批量打包 ZIP。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MarkCard 墨卡 · 公众号排版 &amp; 小红书 3:4 多页卡片生成器" />
+  <meta property="og:description" content="写一遍 Markdown，同时搞定微信公众号一键复制排版与小红书多页滑动配图。" />
+  <meta property="og:image" content="https://yueve-tools.pages.dev/logo.png" />
+  <meta property="og:url" content="https://yueve-tools.pages.dev/markcard/" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/markcard/markcard.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/logo.png" alt="轻刃工具工坊 Logo" />
+        <div>
+          <div class="brand-title">
+            <span>MarkCard 墨卡</span>
+            <span class="badge">轻刃工具工坊</span>
+            <span id="proBadge" class="badge">免费开源版</span>
+          </div>
+          <div class="brand-sub">Markdown 一键公众号排版 · 小红书 3:4 多页滑动卡片（纯本地渲染不上传）</div>
+        </div>
+      </div>
+      <nav class="top-actions">
+        <a class="btn ghost" href="/">ChatVault 对话导出</a>
+        <a class="btn ghost" href="https://github.com/Yueve-Wu/markcard" target="_blank" rel="noopener">GitHub 开源</a>
+        <button id="unlockBtn" class="amber" type="button">解锁全工坊 Pro（早鸟29元）</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <h1>写一遍 Markdown，同时出「公众号排版」和「小红书多页图」</h1>
+        <p>在文本中用单独一行 <code>---</code> 即可手动分页；支持 6 套精致配色、公众号带样式一键复制、多页 2x 高清 PNG 与一键打包 ZIP。</p>
+      </div>
+      <div class="template-bar">
+        <button class="tpl-btn primary" data-tpl="xhs" type="button">示例：小红书干货卡</button>
+        <button class="tpl-btn" data-tpl="review" type="button">示例：技术复盘多页卡</button>
+        <button class="tpl-btn" data-tpl="wechat" type="button">示例：公众号长文</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="editor-pane">
+        <div class="pane-head">
+          <span>Markdown 编辑器（用 <code>---</code> 分页）</span>
+          <div class="author-wrap">
+            <input id="authorInput" type="text" placeholder="页眉/署名（如：轻刃工具工坊）" value="轻刃工具工坊" />
+          </div>
+        </div>
+        <textarea id="mdInput" spellcheck="false"></textarea>
+        <div class="editor-foot">
+          <span id="charCount">0 字 · 1 页</span>
+          <span>100% 本地浏览器处理，内容不上传服务器</span>
+        </div>
+      </div>
+
+      <div class="preview-pane">
+        <div class="preview-toolbar">
+          <div class="mode-tabs">
+            <button id="tabWechat" class="mode-btn active" type="button">微信公众号排版</button>
+            <button id="tabCards" class="mode-btn" type="button">小红书 3:4 滑动卡片</button>
+          </div>
+
+          <div class="controls-row">
+            <select id="themeSelect" class="sel" title="配色主题">
+              <option value="tech-blue">主题：极简科技蓝</option>
+              <option value="paper-ink">主题：纸墨经典</option>
+              <option value="amber-warm">主题：琥珀暖阳（Pro）</option>
+              <option value="jade-forest">主题：翡翠森林（Pro）</option>
+              <option value="dark-geek">主题：暗夜极客（Pro）</option>
+              <option value="retro-mag">主题：复古杂志（Pro）</option>
+            </select>
+            <select id="ratioSelect" class="sel" title="卡片比例" style="display:none;">
+              <option value="3:4">比例：3:4 小红书</option>
+              <option value="1:1">比例：1:1 朋友圈（Pro）</option>
+              <option value="9:16">比例：9:16 竖屏长图（Pro）</option>
+            </select>
+
+            <button id="copyWechatBtn" class="primary" type="button">一键复制到公众号</button>
+            <button id="exportSingleBtn" class="primary" type="button" style="display:none;">下载当前页 PNG</button>
+            <button id="exportZipBtn" type="button" style="display:none;">打包全套卡片 ZIP <span class="pro-tag">Pro</span></button>
+          </div>
+        </div>
+
+        <div id="wechatPanel" class="wechat-stage">
+          <div id="wechatPreview" class="wechat-paper"></div>
+        </div>
+
+        <div id="cardsPanel" class="cards-stage" style="display:none;">
+          <div id="cardsHint" class="cards-hint"></div>
+          <div id="cardsGrid" class="cards-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>🔒 隐私声明：所有图文排版与多页卡片绘制均在你的浏览器本地完成，服务器仅验证授权订单。</span>
+    <span>轻刃工具工坊 · <a href="/">ChatVault 对话导出</a> · <a href="/privacy.html">隐私政策</a> · <a href="https://afdian.com/a/yueve-tools" target="_blank" rel="noopener">爱发电主页</a></span>
+  </footer>
+
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>解锁轻刃工具工坊全系 Pro（早鸟 29 元买断）</h3>
+        <button id="closeProModalBtn" class="ghost" type="button">关闭</button>
+      </div>
+      <div class="compare-grid">
+        <div class="plan-card">
+          <h4>免费开源版（0 元）</h4>
+          <ul>
+            <li>Markdown 实时公众号安全排版 + 一键复制</li>
+            <li>2 套免费经典主题（科技蓝 / 纸墨经典）</li>
+            <li>小红书 3:4 多页滑动卡片生成与单张导出（带轻水印）</li>
+            <li>与 ChatVault 对话导出共享同一本地环境</li>
+          </ul>
+        </div>
+        <div class="plan-card pro">
+          <h4>全工坊 Pro 买断（早鸟 29 元 · 最多 3 台设备）</h4>
+          <ul>
+            <li><strong>一次付费同时解锁 MarkCard 墨卡 + ChatVault 全部 Pro</strong></li>
+            <li>解锁全套 6 款高级主题与 1:1 / 9:16 比例</li>
+            <li><strong>2x 高清无水印卡片 + 一键打包全套多页 ZIP</strong></li>
+            <li>附带 ChatVault 批量 Obsidian ZIP 与高清长图无水印</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="activeKeyCard" class="activate-box" style="display:none; margin-bottom:12px;">
+        <div style="font-weight:700; color:#34d399;">当前设备已激活全工坊 Pro 永久授权</div>
+        <div class="activate-row" style="align-items:center; justify-content:space-between;">
+          <span>专属激活码：<code id="activeKeyDisplay"></code></span>
+          <button id="copyKeyBtn" type="button">复制激活码</button>
+        </div>
+        <div id="activeDevicesDisplay" style="font-size:12px; color:#94a3b8;"></div>
+      </div>
+
+      <div class="activate-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:13px; font-weight:600;">第 1 步：前往爱发电扫码支持（支持微信/支付宝）</span>
+          <a class="btn amber" href="https://afdian.com/a/yueve-tools" target="_blank" rel="noopener">前往爱发电购买（早鸟29元）</a>
+        </div>
+        <div style="font-size:13px; font-weight:600; margin-top:4px;">第 2 步：付款后粘贴「爱发电订单号」或「YV- 激活码」0 秒激活</div>
+        <div class="activate-row">
+          <input id="licenseInput" type="text" placeholder="输入爱发电订单号（如 2026...）或 YV-PRO-..." />
+          <button id="activateSubmitBtn" class="primary" type="button">立即验真激活</button>
+        </div>
+        <div id="activateStatus" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/markcard/markcard.js"></script>
+</body>
+</html>
